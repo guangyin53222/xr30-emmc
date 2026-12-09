@@ -60,7 +60,7 @@ jobs:
           - device: "360t7"
             config: "CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_qihoo_360t7=y"
 
-    steps: 
+    steps:
     - name: 检查分支
       uses: actions/checkout@v6
 
@@ -119,9 +119,8 @@ jobs:
         [ -d "$SOURCE_NAME/staging_dir" ] && find "$SOURCE_NAME/staging_dir" -exec touch {} + 2>/dev/null || true
         cd $SOURCE_NAME
         ./scripts/feeds update -a
-        cd ..
-        [ -e patch/diy ] && cp -rf patch/diy/*.patch $SOURCE_NAME/ 2>/dev/null || true
-        [ -e patch/luci ] && cp -rf patch/luci/*.patch $SOURCE_NAME/feeds/luci/ 2>/dev/null || true
+        [ -e ../patch/diy ] && cp -rf ../patch/diy/*.patch . 2>/dev/null || true
+        [ -e ../patch/luci ] && cp -rf ../patch/luci/*.patch feeds/luci/ 2>/dev/null || true
 
     - name: 加载自定义脚本
       run: |
