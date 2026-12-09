@@ -31,7 +31,8 @@ git clone --depth=1 https://github.com/laipeng668/luci-app-gecoosac package/luci
 
 # --- luci-app-tcpdump (tcpdump Web 界面，Lua 版) ---
 git clone --depth=1 https://github.com/KFERMercer/luci-app-tcpdump.git package/luci-app-tcpdump
-
+# --- luci-app-zwrt-turboacc (turboacc 加速插件) ---
+git clone --depth=1 https://github.com/guangyin53222/luci-app-zwrt-turboacc package/luci-app-zwrt-turboacc
 # ============================================================
 # 3. kernel vermagic 固定
 # ============================================================
