@@ -1,5 +1,4 @@
 name: openwrt
-
 permissions:
   contents: write
 
@@ -174,31 +173,49 @@ jobs:
         echo -e "$(nproc) thread compile"
         make -j$(nproc) || make -j1 V=s
 
+    - name: 排查编译产物(调试用)
+      run: |
+        echo "=== 查找固件相关文件 ==="
+        find $SOURCE_NAME/bin/targets -type f \( -name "*.itb" -o -name "*.bin" -o -name "*.img" -o -name "*360t7*" -o -name "*rax3000*" -o -name "*xr30*" \) | head -50
+        echo "=== filogic目录详情 ==="
+        ls -lh $SOURCE_NAME/bin/targets/mediatek/filogic/ 2>/dev/null || echo "警告：未找到 filogic 目录"
+
+    - name: 整理文件(保固件不删)
+      id: organize
+      run: |
+        TARGET_DIR="$SOURCE_NAME/bin/targets/mediatek/filogic"
+        if [ -d "$TARGET_DIR" ]; then
+          cd $TARGET_DIR
+          # 仅清理冗余文件，严格保留 .itb/.bin/.img 固件本体
+          rm -rf packages
+          rm -rf *.buildinfo
+          rm -rf profiles.json
+          rm -rf *.manifest
+          rm -rf *bl2.bin
+          rm -rf *kernel.bin
+          rm -rf *.sha
+          rm -rf sha256sums
+          
+          echo "=== 清理后保留的固件文件 ==="
+          ls -lh
+          echo "FIRMWARE=$PWD" >> $GITHUB_ENV
+        else
+          echo "错误：未找到固件目录 $TARGET_DIR，请检查上方排查步骤"
+          exit 1
+        fi
+
     - name: 查看磁盘使用情况
       if: (!cancelled())
       run: df -hT
 
-    - name: 整理文件
-      id: organize
-      run: |
-        cd $SOURCE_NAME/bin/targets/*/*
-        rm -rf packages
-        rm -rf *.buildinfo
-        rm -rf profiles.json
-        rm -rf *.manifest
-        rm -rf *bl2.bin
-        rm -rf *kernel.bin
-        rm -rf *.sha
-        rm -rf sha256sums
-        echo "FIRMWARE=$PWD" >> $GITHUB_ENV
-
-    - name: 上传固件到Releases
+    - name: 上传固件到Releases(强校验)
       uses: softprops/action-gh-release@v3
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
         tag_name: ${{ env.release_tag }}-${{ env.tag }}
         files: ${{ env.FIRMWARE }}/*
+        fail_on_unmatched_files: true # 匹配不到文件直接报错，拒绝静默成功
         body: |
           ====================固件信息=======================
           分支：${{ env.release_tag }}
@@ -207,10 +224,12 @@ jobs:
           定制作者：${{ github.event.inputs.OP_author }}
           默认密码：无
 
-    - name: 清理Releases
-      uses: gzk47/delete-older-releases@v0.3.5
-      with:
-        keep_latest: 1
-        delete_tags: true
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    # 临时关闭清理Releases：多设备矩阵编译 keep_latest:1 会删光前面设备的固件
+    # 等所有设备稳定出包后，可改为 keep_latest: 8 保留每个设备，或按设备分tag
+    # - name: 清理Releases
+    #   uses: gzk47/delete-older-releases@v0.3.5
+    #   with:
+    #     keep_latest: 1
+    #     delete_tags: true
+    #   env:
+    #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
