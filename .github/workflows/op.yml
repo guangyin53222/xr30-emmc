@@ -6,17 +6,17 @@ permissions:
 on:
   repository_dispatch:
   workflow_dispatch:
-    inputs:             
+    inputs:
       OP_IP:
-        description: '静态IP地址'     
+        description: '静态IP地址'
         required: false
-        default: '192.168.20.1' 
+        default: '192.168.20.1'
         type: string
       OP_author:
-        description: '定制作者'     
+        description: '定制作者'
         required: false
-        default: 'guangyin53222' 
-        type: string    
+        default: 'guangyin53222'
+        type: string
       CUSTOM_PLUGINS:
         description: '自定义插件名称，用空格分隔'
         required: false
@@ -92,7 +92,6 @@ jobs:
         echo "SOURCE_NAME=${{ matrix.source }}" >> $GITHUB_ENV
         echo "REPO_URL=https://github.com/guangyin53222/openwrt-25.12" >> $GITHUB_ENV
         echo "REPO_BRANCH=openwrt-25.12" >> $GITHUB_ENV
-        # 锁定截图中的真实 Tag
         echo "REPO_TAG=v25.12.6" >> $GITHUB_ENV
 
     - name: 克隆源代码并锁定版本
@@ -101,32 +100,29 @@ jobs:
         df -hT $PWD
         git clone $REPO_URL $SOURCE_NAME
         cd $SOURCE_NAME
-        # 直接检出确认的 v25.12.6，不再动态猜 Tag
         git checkout $REPO_TAG
         echo "release_tag=$REPO_TAG" >> $GITHUB_ENV
         ln -sf /workdir/$SOURCE_NAME $GITHUB_WORKSPACE/$SOURCE_NAME
-        
+
     - name: 取回缓存 staging_dir
       uses: actions/cache@v5
       with:
         path: |
           ${{ matrix.source }}/staging_dir
-        # 加入 device 区分，避免 8 设备互相覆盖缓存
         key: ${{ matrix.source }}-${{ matrix.device }}-toolchain-cache
         restore-keys: |
           ${{ matrix.source }}-${{ matrix.device }}-toolchain-cache
-            
-    - name: patch修补 (容错版)
+
+    - name: patch修补
       run: |
         set -x
+        [ -d "$SOURCE_NAME/staging_dir" ] && find "$SOURCE_NAME/staging_dir" -exec touch {} + 2>/dev/null || true
         cd $SOURCE_NAME
-        # 修复历史 Exit 1：目录不存在时不报错，批量 touch 提速
-        [ -d "./staging_dir" ] && find ./staging_dir -exec touch {} + 2>/dev/null || true
         ./scripts/feeds update -a
         cd ..
         [ -e patch/diy ] && cp -rf patch/diy/*.patch $SOURCE_NAME/ 2>/dev/null || true
         [ -e patch/luci ] && cp -rf patch/luci/*.patch $SOURCE_NAME/feeds/luci/ 2>/dev/null || true
-        
+
     - name: 加载自定义脚本
       run: |
         chmod +x $DIY_P1_SH
@@ -139,20 +135,18 @@ jobs:
     - name: 加载自定义配置
       run: |
         [ -e files ] && mv files $SOURCE_NAME/files
-        # EOF 顶格，避免 Heredoc 缩进错误
         cat >> $SOURCE_NAME/.config <<EOF
 CONFIG_TARGET_mediatek=y
 CONFIG_TARGET_mediatek_filogic=y
 ${{ matrix.config }}
 EOF
         [ -e config ] && cat config/config-common >> $SOURCE_NAME/.config
-        # 适配 25.12 的 ipad 行，更稳健替换默认 IP
         sed -i "/ipad/s/'.*'/'${{ github.event.inputs.OP_IP }}'/" $SOURCE_NAME/package/base-files/files/bin/config_generate
         IFS=' ' read -r -a plugins <<< "${{ github.event.inputs.CUSTOM_PLUGINS }}"
         for plugin in "${plugins[@]}"; do
           echo "CONFIG_PACKAGE_${plugin}=y" >> $SOURCE_NAME/.config
         done
-    
+
     - name: 下载编译依赖
       id: package
       run: |
@@ -161,13 +155,12 @@ EOF
         make download -j$(nproc)
         find dl -size -1024c -exec ls -l {} \;
         find dl -size -1024c -exec rm -f {} \;
-    
+
     - name: 编译源码
       id: compile
       run: |
         cd $SOURCE_NAME
         echo -e "$(nproc) thread compile"
-        # 精简重试逻辑，保留单线程排错
         make -j$(nproc) || make -j1 V=s
 
     - name: 查看磁盘使用情况
