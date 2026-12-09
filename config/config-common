@@ -272,38 +272,44 @@ CONFIG_PACKAGE_luci-theme-maofan=y
 CONFIG_PACKAGE_luci-app-maofan=y
 CONFIG_PACKAGE_maofan-data=y
 CONFIG_PACKAGE_maofan-stun=y
+CONFIG_PACKAGE_nlbwmon=y
+
 # ==================== 文件管理 ====================
 CONFIG_PACKAGE_luci-app-harbor-file=y
 CONFIG_PACKAGE_luci-i18n-harbor-file-zh-cn=y
+
 # ==================== 集客 AC ====================
-CONFIG_PACKAGE_gecoosac=y
 CONFIG_PACKAGE_luci-app-gecoosac=y
 CONFIG_PACKAGE_luci-i18n-gecoosac-zh-cn=y
+
 # ==================== IPTV流 rtp2httpd ====================
 CONFIG_PACKAGE_rtp2httpd=y
 CONFIG_PACKAGE_luci-app-rtp2httpd=y
 CONFIG_PACKAGE_luci-i18n-rtp2httpd-zh-cn=y
+
 # ==================== 网页终端 ttyd ====================
 CONFIG_PACKAGE_ttyd=y
 CONFIG_PACKAGE_luci-app-ttyd=y
 CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
+
 # ==================== UPnP ====================
 CONFIG_PACKAGE_luci-app-upnp=y
 
 # ==================== OAF 应用过滤 ====================
-CONFIG_PACKAGE_luci-app-oaf=y
-CONFIG_PACKAGE_appfilter=y
 CONFIG_PACKAGE_kmod-oaf=y
+CONFIG_PACKAGE_appfilter=y
+CONFIG_PACKAGE_luci-app-oaf=y
 
 # ==================== iStore ====================
 CONFIG_PACKAGE_luci-app-store=y
 CONFIG_PACKAGE_luci-lib-taskd=y
 CONFIG_PACKAGE_taskd=y
 CONFIG_PACKAGE_luci-lib-xterm=y
+CONFIG_PACKAGE_luci-compat=y
 
+# ==================== tcpdump Web 界面 ====================
 CONFIG_PACKAGE_luci-app-tcpdump=y
 CONFIG_PACKAGE_luci-i18n-tcpdump-zh-cn=y
-CONFIG_PACKAGE_tcpdump=y
 #######################################################################
 # 默认设置（时区/语言/NTP/zram/nginx 初始化）
 #######################################################################
