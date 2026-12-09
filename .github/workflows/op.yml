@@ -115,7 +115,7 @@ jobs:
         esac
         echo "release_tag=$_release_tag" >> $GITHUB_ENV
 
-    # ✅ 缓存隔离：key 加入 device，8 设备互不覆盖
+    # ✅ 缓存隔离：加入 device 防止多设备互盖
     - name: 取回缓存 staging_dir
       uses: actions/cache@v5
       with:
@@ -125,7 +125,7 @@ jobs:
         restore-keys: |
           ${{ matrix.source }}-${{ matrix.device }}-toolchain-cache
 
-    # ✅ patch容错：staging_dir 不存在时不 exit 1
+    # ✅ patch容错：首次无 staging_dir 不报错
     - name: patch修补
       run: |
         set -x
@@ -145,7 +145,7 @@ jobs:
         [ -e patch/nginx/luci.locations ] && cp -rf patch/nginx/luci.locations $SOURCE_NAME/feeds/packages/net/nginx/files-luci-support 2>/dev/null || true
         [ -e patch/nginx/uci.conf.template ] && cp -rf patch/nginx/uci.conf.template $SOURCE_NAME/feeds/packages/net/nginx-util/files 2>/dev/null || true
 
-    # ✅ EOF顶格 + IP替换正则化
+    # ✅ EOF顶格 + IP正则替换（防 L153 语法错）
     - name: 加载自定义配置
       run: |
         [ -e files ] && mv files $SOURCE_NAME/files
